@@ -1,5 +1,9 @@
 # VoidLayer Changelog
 
+## 0.6.5 — 2026-12-01
+
+- **VoidHub window:** a new VoidLayer picture on its page (the layer box in Orgrimmar, with other layers and their Hop buttons). The PvP rank page marks your next rank on the bar: a white line at its Rank Points with the rank's name above it.
+
 ## 0.6.4 — 2026-11-30
 
 - **VoidHub window (WoW Forever): no more redrawing over and over.** Its pages redraw only when something they're waiting for arrives. The Quest Book page used to redraw whenever any item loaded anywhere in the game (tooltips, the Auction House), and the gear upgrade pages could redraw every second with a short pause.
