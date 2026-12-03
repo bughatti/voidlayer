@@ -1,5 +1,10 @@
 # VoidLayer Changelog
 
+## 0.6.6 — 2026-12-03
+
+- **VoidHub window:** VoidDungeon is listed as part of VoidMap now (it moved into VoidMap 0.4.0).
+- **VoidHub window:** the PvP rank page marks your next rank on its bar; with VoidHonor installed, its voidscout.io sharing switches show there too.
+
 ## 0.6.5 — 2026-12-01
 
 - **VoidHub window:** a new VoidLayer picture on its page (the layer box in Orgrimmar, with other layers and their Hop buttons). The PvP rank page marks your next rank on the bar: a white line at its Rank Points with the rank's name above it.
