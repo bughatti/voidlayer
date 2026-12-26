@@ -1,5 +1,8 @@
 # VoidLayer Changelog
 
+## 0.6.22 — 2026-12-26
+- **WoW Forever: everything you share now also travels over the Void swarm,** not only the shared channel: herb, ore and skinning spots, quest and dungeon finds, rares, layers and the rest. The swarm has no size limit and no channel a griefer can take over, so sharing keeps working as more players join. Each kind of data only goes to players who share that kind (quest data never reaches someone without a quest addon), and a spot still only counts once several different players report it.
+
 ## 0.6.21 — 2026-12-26
 - **WoW Forever: finding a Void player on another layer works much better.** Fresh layer, Refresh and Hop now ask the zone's *keepers*: a few long-time Void players who know which Void players are on which layer in each zone. Until now the question reached about 50 random Void players wherever they were, so a helper standing right next to you in Orgrimmar was often never asked. If no keeper answers, it asks around the old way, as before.
 - A helper whose hop sent you back to your old layer when you left the group isn't asked again for an hour, so the next hop tries someone else.
