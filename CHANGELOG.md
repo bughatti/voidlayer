@@ -1,5 +1,12 @@
 # VoidLayer Changelog
 
+## 0.6.21 — 2026-12-26
+- **WoW Forever: finding a Void player on another layer works much better.** Fresh layer, Refresh and Hop now ask the zone's *keepers*: a few long-time Void players who know which Void players are on which layer in each zone. Until now the question reached about 50 random Void players wherever they were, so a helper standing right next to you in Orgrimmar was often never asked. If no keeper answers, it asks around the old way, as before.
+- A helper whose hop sent you back to your old layer when you left the group isn't asked again for an hour, so the next hop tries someone else.
+- "Stay grouped after a hop" only applies when you tick it yourself. An older version could switch it on by itself after one hop that went wrong, and then kept you in every hop group for up to 15 minutes.
+- **The next Void network now runs for everyone,** beside the current one: a few short whispers a minute, never in fights, dungeons, raids or battlegrounds.
+- If you've shared a lot with other Void players for a month, your addon may also help as a zone keeper. A chat line tells you when it starts; turn off "Help others change layer" to stop.
+
 ## 0.6.20 — 2026-12-26
 - **The Void look.** The window is deep navy and rounded, with a thin icy-blue rim and a soft glow; the buttons are rounded pills, Fresh layer filled gold as the main action; a small x closes it.
 - **The small box.** The - beside the gear shrinks VoidLayer to a small pill: your layer and the Void swirl. Click the swirl to hop (Fresh layer; Move group in a party; Cancel while one is under way). A line under it says what the hop is doing and how it ended ("Now on Layer 418", "Nobody here can bring you over right now"), and the swirl shows the time left until the next hop. Hover for what the big box says, right-click for Group hop, Refresh and the big box; + brings the big box back. Big or small is kept per character.
