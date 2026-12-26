@@ -52,7 +52,10 @@ if not _G.__VoidBorderHook2 and hooksecurefunc and NineSliceUtil and NineSliceUt
     end)
 end
 
-local A = { 0, 0.78, 1 }   -- Void cyan
+-- the Void look (12-25): icy blue rim, titles and headers; gold = the main action (Fresh layer); VoidStyle.lua
+local A = { 0.56, 0.84, 1 }
+local GOLD = { 0.94, 0.69, 0.25 }
+local NAVY = { 0.035, 0.05, 0.09 }
 -- small on purpose (the user, 2026-11-21: "that box cant grow that way, it will get way to big"): at most 4 layers
 -- (only ones someone can bring you to) and 3 rares you can walk to
 local W, ROW_H, LAYER_ROWS, RARE_ROWS = 320, 20, 4, 3
@@ -80,12 +83,8 @@ end
 ----------------------------------------------------------------------
 -- Widgets
 ----------------------------------------------------------------------
-local function button(parent, text, w)
-    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    b:SetSize(w, 20)
-    b:SetText(text)
-    return b
-end
+-- rounded pills (the Void look), not the red / grey squares
+local function button(parent, text, w) return ns.Style.Button(parent, text, w, 20) end
 
 local function tip(frame, title, body)
     frame:SetScript("OnEnter", function(self)
@@ -300,9 +299,9 @@ local function build()
     f:SetSize(W, 200)
     f:SetFrameStrata("MEDIUM")
     f:SetClampedToScreen(true)
-    f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = VoidPX() })
-    f:SetBackdropColor(0.04, 0.04, 0.07, 0.92)
-    f:SetBackdropBorderColor(A[1], A[2], A[3], 0.6)
+    -- deep navy, rounded, the icy rim and its glow (the Void look, 12-25)
+    f.panel = ns.Style.Panel(f, 12, true)
+    f.panel:SetFill(NAVY, 0.92); f.panel:SetRim(A, 0.55); f.panel:SetGlow(A, 0.2)
     local p = db().pos
     if p then f:SetPoint(p[1], UIParent, p[2], p[3], p[4]) else f:SetPoint("CENTER", UIParent, "CENTER", 300, 80) end
     f:SetMovable(true)
@@ -319,12 +318,22 @@ local function build()
     f.title:SetPoint("TOPLEFT", 10, -8)
     f.title:SetTextColor(A[1], A[2], A[3])
     f.title:SetJustifyH("LEFT")
-    f.title:SetWidth(W - 60)   -- room for the gear and the close button
+    f.title:SetWidth(W - 74)   -- room for the -, the gear and the x
     f.title:SetWordWrap(false)
-    local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
-    close:SetSize(22, 22)
-    close:SetPoint("TOPRIGHT", 1, 1)
-    close:SetScript("OnClick", function() f:Hide() end)
+    -- close and shrink: small icy marks (the red X was the old look)
+    local function mark(text, x, tipTitle, tipBody, fn)
+        local b = CreateFrame("Button", nil, f)
+        b:SetSize(16, 16); b:SetPoint("TOPRIGHT", x, -5)
+        b.t = b:CreateFontString(nil, "OVERLAY", "GameFontNormal"); b.t:SetPoint("CENTER", 0, 1); b.t:SetText(text)
+        b.t:SetTextColor(0.62, 0.72, 0.82)
+        b:SetScript("OnEnter", function(self) self.t:SetTextColor(A[1], A[2], A[3]); GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:AddLine(tipTitle, 1, 1, 1); if tipBody then GameTooltip:AddLine(tipBody, 0.8, 0.8, 0.8, true) end; GameTooltip:Show() end)
+        b:SetScript("OnLeave", function(self) self.t:SetTextColor(0.62, 0.72, 0.82); GameTooltip:Hide() end)
+        b:SetScript("OnClick", fn)
+        return b
+    end
+    f.close = mark("x", -6, "Close", nil, function() f:Hide() end)
+    -- the small box (the user 12-25: "a little something that converted the big box down to a smaller swap box")
+    f.shrink = mark("-", -44, "Make it small", "Just your layer and one hop button. The + on the small box brings this back.", function() ns.SetCompact(true) end)
 
     f.mine = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.mine:SetPoint("TOPLEFT", 10, -28)
@@ -420,6 +429,7 @@ local function build()
     f.any:SetScript("OnLeave", function() GameTooltip:Hide() end)
     -- fresh camp (VoidLayerCore section 5): a layer where the spot you're standing on wasn't cleared lately
     f.fresh = button(f, "Fresh layer", BW)
+    f.fresh:SetPrimary(true)   -- the main action: gold
     -- in a party it's Move group (core 10, 2026-11-24): the whole party to a fresh layer; while one is
     -- under way (moving it, or following someone who is), Cancel
     f.fresh:SetScript("OnClick", function(self)
@@ -491,7 +501,7 @@ local function build()
     }
     f.gear = CreateFrame("Button", nil, f)
     f.gear:SetSize(16, 16)
-    f.gear:SetPoint("TOPRIGHT", -24, -5)
+    f.gear:SetPoint("TOPRIGHT", -24, -5)   -- (between the - and the x)
     f.gear:SetNormalTexture("Interface\\Buttons\\UI-OptionsButton")
     f.gear:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
     f.gear:SetScript("OnClick", function(self)
@@ -796,7 +806,225 @@ UI_Update = function()
     f:SetHeight(-y + 6)
 end
 
+----------------------------------------------------------------------
+-- The small box (the user 12-25: "even if there was like a little minimize on our box ... converted the big box down to
+-- a smaller swap box, so it's out of the way ... a button that allows them to immediately swap"). Your layer and the
+-- Void swirl: click it to hop (Fresh layer; Move group in a party; Cancel while one is under way). Hover for what the
+-- big box says, right-click for Group hop, Refresh and the big box. Our own look: the Void swirl, not a stack of layers.
+----------------------------------------------------------------------
+local mini
+local MEDIA = "Interface\\AddOns\\VoidLayer\\Media\\"
+
+-- what the hop button does now: mode (nil = Fresh layer, "group" = Move group, "cancel"), why not (or nil), its words
+local function hopState(c, cur)
+    if not c then return nil, "Starting up...", "Fresh layer" end
+    local moving = c.MovingGroup and (c:MovingGroup() or c:Following())
+    if moving then return "cancel", nil, "Cancel the group move" end
+    if c.MoveGroup and IsInGroup() and not IsInRaid() then return "group", c:MoveGroupBlocked(), "Move group" end
+    local blocked = c:Blocked()
+    if not cur then blocked = blocked or "No layer here (no zone, or inside a dungeon)." end
+    if not c.StartFresh then blocked = blocked or "Not ready yet." end
+    return nil, blocked, "Fresh layer"
+end
+-- what the small box says under itself for a few seconds (the user 12-25: "I couldn't tell if I changed layers or not")
+local function note(text, r, g, b, secs)
+    if not mini then return end
+    mini.note:SetText(text or "")
+    mini.note:SetTextColor(r or 0.8, g or 0.86, b or 0.95)
+    mini.noteUntil = secs and (GetTime() + secs) or nil
+end
+local function doHop()
+    local c = core()
+    if not c then return end
+    local cur, zone = c:Here()
+    local mode, why = hopState(c, cur)
+    if why then note(why, 1, 0.82, 0.3, 6) return end   -- (said, not silent: Dustwallow Marsh, live 12-25)
+    if mode == "cancel" then c:MoveGroupCancel() return end
+    if mode == "group" then c:MoveGroup() return end
+    if not c.StartFresh then return end
+    mini.hop = { from = cur, zone = zone, at = GetTime() }
+    c:StartFresh()
+end
+
+local function spinTex(parent, file, seconds, r, g, b, a, rot)
+    local t = parent:CreateTexture(nil, "ARTWORK")
+    t:SetTexture(MEDIA .. file); t:SetAllPoints()
+    t:SetVertexColor(r, g, b, a)
+    if rot then t:SetRotation(rot) end
+    local ag = t:CreateAnimationGroup()
+    local an = ag:CreateAnimation("Rotation")
+    an:SetDegrees(-360); an:SetDuration(seconds)
+    ag:SetLooping("REPEAT"); ag:Play()
+    t.ag, t.an, t.base = ag, an, seconds
+    return t
+end
+
+local function buildMini()
+    local m = CreateFrame("Frame", "VoidLayerSmall", UIParent)
+    m:SetSize(150, 30)
+    m:SetFrameStrata("MEDIUM")
+    m:SetClampedToScreen(true)
+    m:SetPoint("TOP", UIParent, "TOP", 0, -60)
+    m:EnableMouse(true)
+    m.panel = ns.Style.Panel(m, 10, true)
+    m.panel:SetFill(NAVY, 0.9); m.panel:SetRim(A, 0.55); m.panel:SetGlow(A, 0.18)
+    ns.Move(m, { db = db, key = "small" })
+
+    m.layer = m:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    m.layer:SetPoint("LEFT", 10, 0)
+    m.layer:SetJustifyH("LEFT")
+    m.layer:SetWidth(94)
+    m.layer:SetWordWrap(false)
+
+    -- the swirl: the hop
+    local s = CreateFrame("Button", nil, m)
+    s:SetSize(24, 24)
+    s:SetPoint("RIGHT", -24, 0)
+    s:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    s.disc = s:CreateTexture(nil, "BACKGROUND"); s.disc:SetAllPoints(); s.disc:SetColorTexture(0.02, 0.035, 0.07, 1)
+    local mask = s:CreateMaskTexture()
+    mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    mask:SetAllPoints(s.disc); s.disc:AddMaskTexture(mask)
+    s.armsB = spinTex(s, "arms.tga", 8, 0.24, 0.61, 1, 0.95)
+    s.armsG = spinTex(s, "arms.tga", 8, GOLD[1], GOLD[2], GOLD[3], 0.95, math.rad(60))
+    s.core = s:CreateTexture(nil, "OVERLAY"); s.core:SetTexture(MEDIA .. "core.tga"); s.core:SetBlendMode("ADD")
+    s.core:SetSize(12, 12); s.core:SetPoint("CENTER"); s.core:SetVertexColor(0.85, 0.93, 1, 0.9)
+    s.ring = s:CreateTexture(nil, "OVERLAY", nil, 1); s.ring:SetTexture(MEDIA .. "ring.tga"); s.ring:SetAllPoints()
+    s.ring:SetVertexColor(A[1], A[2], A[3], 0.6)
+    s:SetScript("OnClick", function(self, button)
+        if button == "RightButton" then
+            if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
+            MenuUtil.CreateContextMenu(self, function(_, root)
+                root:CreateTitle("VoidLayer")
+                root:CreateButton("Group hop", function() local c = core(); if c and c.Rejoin then c:Rejoin() end end)
+                root:CreateButton("Refresh", function()
+                    local c = core()
+                    local zone; if c then zone = select(2, c:Here()) end
+                    if zone then c:Ask(zone) end
+                end)
+                root:CreateButton("Open the big box", function() ns.SetCompact(false) end)
+            end)
+            return
+        end
+        doHop()
+    end)
+    s:SetScript("OnEnter", function(self)
+        local c = core()
+        local cur, zone
+        if c then cur, zone = c:Here() end
+        local mode, why, words = hopState(c, cur)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine(words, 1, 1, 1)
+        if mode == nil then
+            GameTooltip:AddLine("Hops you to another layer: one a Void player there can bring you to.", 0.8, 0.8, 0.8, true)
+        end
+        if why then GameTooltip:AddLine(why, 1, 0.82, 0, true) end
+        if c and cur then
+            local s2 = c:Summary(zone)
+            if s2 then GameTooltip:AddLine(s2, 0.8, 0.8, 0.8, true) end
+            local seen = seenText(false, c, zone, cur)
+            if seen then GameTooltip:AddLine(seen, 0.8, 0.8, 0.8) end
+        end
+        local st = c and ((c.GroupMoveStatus and c:GroupMoveStatus()) or c:Status())
+        if st then GameTooltip:AddLine(st, A[1], A[2], A[3], true) end
+        GameTooltip:AddLine("Click: hop · Right-click: Group hop, Refresh, the big box", 0.6, 0.6, 0.6, true)
+        GameTooltip:Show()
+    end)
+    s:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    -- the time left until the next hop (one every 5 minutes), over the swirl
+    s.cd = s:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); s.cd:SetPoint("CENTER", 0, 0)
+    s.cd:SetFont(STANDARD_TEXT_FONT, 9, "OUTLINE"); s.cd:SetTextColor(1, 1, 1)
+    m.swirl = s
+    -- the line under the box: what a hop is doing, and how it ended
+    m.note = m:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    m.note:SetPoint("TOP", m, "BOTTOM", 0, -3)
+    m.note:SetWidth(240); m.note:SetWordWrap(true)
+    m.note:SetFont(STANDARD_TEXT_FONT, 10, "OUTLINE")
+
+    -- + : the big box again
+    local plus = CreateFrame("Button", nil, m)
+    plus:SetSize(16, 16); plus:SetPoint("RIGHT", -5, 0)
+    plus.t = plus:CreateFontString(nil, "OVERLAY", "GameFontNormal"); plus.t:SetPoint("CENTER", 0, 1); plus.t:SetText("+")
+    plus.t:SetTextColor(0.62, 0.72, 0.82)
+    plus:SetScript("OnEnter", function(self) self.t:SetTextColor(A[1], A[2], A[3]); GameTooltip:SetOwner(self, "ANCHOR_BOTTOM"); GameTooltip:AddLine("The big box", 1, 1, 1); GameTooltip:AddLine("Other layers, rares, Group hop, Refresh and the options.", 0.8, 0.8, 0.8, true); GameTooltip:Show() end)
+    plus:SetScript("OnLeave", function(self) self.t:SetTextColor(0.62, 0.72, 0.82); GameTooltip:Hide() end)
+    plus:SetScript("OnClick", function() ns.SetCompact(false) end)
+
+    m:SetScript("OnShow", function() db().open = true; ns.UpdateSmall() end)
+    m:SetScript("OnHide", function() db().open = false end)
+    m.elapsed = 0
+    m:SetScript("OnUpdate", function(self, dt)
+        self.elapsed = self.elapsed + dt
+        if self.elapsed >= 0.5 then self.elapsed = 0; ns.UpdateSmall() end   -- (twice a second: the hop line keeps up)
+    end)
+    m:Hide()
+    return m
+end
+
+local function setSpeed(t, seconds)
+    if t.an:GetDuration() ~= seconds then t.an:SetDuration(seconds); t.ag:Stop(); t.ag:Play() end
+end
+function ns.UpdateSmall()
+    if not (mini and mini:IsShown()) then return end
+    local c = core()
+    local cur, zone
+    if c then cur, zone = c:Here() end
+    if not forever() then mini.layer:SetText("|cff9fb7d0No layers here|r")
+    elseif c and cur then mini.layer:SetText("|cffffd200" .. c:Label(zone, cur) .. "|r")
+    else mini.layer:SetText("|cff9fb7d0No layer here|r") end
+    local mode, why = hopState(c, cur)
+    local busy = mode == "cancel" or (c and c.Busy and c:Busy())
+    local s = mini.swirl
+    -- the countdown on the swirl while the next hop has to wait
+    local cd = c and c.CooldownLeft and c:CooldownLeft() or 0
+    s.cd:SetText((cd > 0 and not busy) and ("%d:%02d"):format(math.floor(cd / 60), math.floor(cd % 60)) or "")
+    -- a hop you started: what it's doing, then how it ended
+    local h = mini.hop
+    if h then
+        if busy then
+            h.seen = true
+            local st = c and c:Status()
+            if st then note(st, 0.8, 0.86, 0.95) end
+        elseif h.seen or GetTime() - h.at > 1.5 then
+            if cur and h.from and cur ~= h.from then
+                note("Now on " .. c:Label(zone, cur), GOLD[1], GOLD[2], GOLD[3], 8)
+            elseif h.seen then
+                note("Didn't move you this time: try again later (chat says why).", 1, 0.55, 0.35, 8)
+            else
+                note("Nobody here can bring you over right now.", 1, 0.55, 0.35, 8)
+            end
+            mini.hop = nil
+        end
+    end
+    if mini.noteUntil and GetTime() > mini.noteUntil then note("") end
+    -- under way: spins fast; can't right now: grey and slow; ready: the calm turn
+    for _, t in ipairs({ s.armsB, s.armsG }) do
+        setSpeed(t, busy and 1.2 or (why and 30 or 8))
+        t:SetDesaturated(why ~= nil and not busy)
+    end
+    s:SetAlpha((why and not busy) and 0.55 or 1)
+end
+
+-- small or big: kept per character
+function ns.SetCompact(on)
+    char().small = on and true or nil
+    if on then
+        if win then win:Hide() end
+        mini = mini or buildMini()
+        mini:Show()
+    else
+        if mini then mini:Hide() end
+        win = win or build()
+        win:Show()
+    end
+end
+
 local function toggle()
+    if char().small then
+        mini = mini or buildMini()
+        mini:SetShown(not mini:IsShown())
+        return
+    end
     win = win or build()
     win:SetShown(not win:IsShown())
 end
@@ -949,7 +1177,9 @@ boot:SetScript("OnEvent", function()
     ns.OnLayerCore(function(c)
         c:OnChange(function() ns.UpdateLabel(); UI_Update() end)
         ns.UpdateLabel()
-        if db().open then win = win or build(); win:Show() end
+        if db().open then
+            if char().small then mini = mini or buildMini(); mini:Show() else win = win or build(); win:Show() end
+        end
     end)
     C_Timer.NewTicker(5, ns.UpdateLabel)
 end)

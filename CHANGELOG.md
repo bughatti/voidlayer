@@ -1,5 +1,11 @@
 # VoidLayer Changelog
 
+## 0.6.20 — 2026-12-26
+- **The Void look.** The window is deep navy and rounded, with a thin icy-blue rim and a soft glow; the buttons are rounded pills, Fresh layer filled gold as the main action; a small x closes it.
+- **The small box.** The - beside the gear shrinks VoidLayer to a small pill: your layer and the Void swirl. Click the swirl to hop (Fresh layer; Move group in a party; Cancel while one is under way). A line under it says what the hop is doing and how it ended ("Now on Layer 418", "Nobody here can bring you over right now"), and the swirl shows the time left until the next hop. Hover for what the big box says, right-click for Group hop, Refresh and the big box; + brings the big box back. Big or small is kept per character.
+- WoW Forever: after a /reload the Void online count no longer drops to just your hourly channel for a minute or two: the lobby is read again right away and its last count is shown until then.
+- Under the hood: groundwork for the next version of the Void network (switched off for now: nothing changes for you).
+
 ## 0.6.19 — 2026-12-24
 - WoW Forever: while you hold a random hourly channel, the Players online count also counts the players in your half's usual channel, so it shows the whole network again instead of only you.
 
