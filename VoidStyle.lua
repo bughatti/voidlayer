@@ -14,8 +14,48 @@ S.NAVY = { 0.035, 0.05, 0.09 }  -- the surface
 S.DIM  = { 0.62, 0.72, 0.82 }   -- details, the tabs you're not on
 
 local MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"   -- (each addon carries the pieces in its own Media)
+-- 1 px lines. The rule that holds (memory feedback-pixel-perfect-borders, measured live 11-18 on VoidLFG's boxes, and
+-- again 12-27 on the laptop: "the top of the rounded buttons are cut off", in many places): WoW snaps each END of a
+-- texture to the pixel grid on its own, so a line exactly 1 px thick sitting on a half pixel (a window saved at 27.5:
+-- the top line at 517.5-518.5) can have both ends round the same way and draw 0 rows; turning snapping off instead
+-- fails on pixel middles (11-12). So: snapping ON and the line a hair OVER one screen pixel (x1.01): its two ends then
+-- always round at least 1 px apart. Never 0 px; a rare tie gives 2. S.Hairline(texture, "h" | "w"): set when made,
+-- again on the next frame (after the caller has parented / scaled it), and for every line when the UI scale or the
+-- screen changes; S.RefitLines() after a window's own SetScale. No OnUpdate: cheap on old PCs.
+local lines, fresh = setmetatable({}, { __mode = "k" }), {}
+local function fit(t, side)
+    local px = 1.01
+    if PixelUtil and PixelUtil.GetPixelToUIUnitFactor and t.GetEffectiveScale then
+        local es = t:GetEffectiveScale()
+        if es and es > 0 then px = PixelUtil.GetPixelToUIUnitFactor() / es * 1.01 end   -- one screen pixel, x1.01
+    end
+    if side == "w" then t:SetWidth(px) else t:SetHeight(px) end
+end
+function S.RefitLines() for t, side in pairs(lines) do fit(t, side) end end
+function S.Hairline(t, side)
+    side = side == "w" and "w" or "h"
+    lines[t] = side
+    -- (snapping stays on: see above)
+    if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(true) end
+    fit(t, side)
+    fresh[#fresh + 1] = t
+    if #fresh == 1 and C_Timer and C_Timer.After then
+        C_Timer.After(0, function()
+            for i = 1, #fresh do local x = fresh[i]; if lines[x] then fit(x, lines[x]) end end
+            wipe(fresh)
+        end)
+    end
+    return t
+end
+do
+    local ev = CreateFrame("Frame")
+    ev:RegisterEvent("UI_SCALE_CHANGED")
+    ev:RegisterEvent("DISPLAY_SIZE_CHANGED")
+    ev:SetScript("OnEvent", function() S.RefitLines() end)
+end
+
 -- corner, then its texture coords (the pieces are drawn for the top-left corner)
-local CORNERS = { { "TOPLEFT", 0, 1, 0, 1 }, { "TOPRIGHT", 1, 0, 0, 1 }, { "BOTTOMLEFT", 0, 1, 1, 0 }, { "BOTTOMRIGHT", 1, 0, 1, 0 } }
+local CORNERS ={ { "TOPLEFT", 0, 1, 0, 1 }, { "TOPRIGHT", 1, 0, 0, 1 }, { "BOTTOMLEFT", 0, 1, 1, 0 }, { "BOTTOMRIGHT", 1, 0, 1, 0 } }
 
 -- a rounded panel on frame f: fill, a 1 px rim and (glow = true) the glow fading inward from it; r = the corner radius
 -- (and the glow's width). Returns an object: SetFill(c, a), SetRim(c, a), SetGlow(c, a).
@@ -53,7 +93,7 @@ function S.Panel(f, r, glow)
         { "TOPLEFT", 0, -r, "BOTTOMLEFT", 0, r, "left" }, { "TOPRIGHT", 0, -r, "BOTTOMRIGHT", 0, r, "right" } }) do
         local l = tex("BORDER", 2)
         l:SetPoint(e[1], e[2], e[3]); l:SetPoint(e[4], e[5], e[6])
-        if e[7] == "top" or e[7] == "bottom" then l:SetHeight(1) else l:SetWidth(1) end
+        S.Hairline(l, (e[7] == "top" or e[7] == "bottom") and "h" or "w")
         P.rimR[#P.rimR + 1] = l
         if glow then
             local g = tex("BORDER", 1)
@@ -120,4 +160,40 @@ function S.Button(parent, text, w, h, primary)
     b:SetText(text or "")
     b:SetPrimary(primary)
     return b
+end
+
+-- a rounded tick box (12-27, the VoidBags parts box): off = navy with the icy rim, on = filled gold with a dark tick
+-- (gold = your choice). A real CheckButton: SetChecked / GetChecked / SetEnabled as usual; onClick(self, checked) after
+-- a click. size defaults to 16.
+function S.Check(parent, size, onClick)
+    size = size or 16
+    local c = CreateFrame("CheckButton", nil, parent)
+    c:SetSize(size, size)
+    c.panel = S.Panel(c, math.max(3, math.floor(size / 3)), false)
+    c.tick = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    c.tick:SetPoint("CENTER", 0, 0)
+    c.tick:SetText("\226\156\147")   -- U+2713 check mark
+    c.hl = c:CreateTexture(nil, "HIGHLIGHT")
+    c.hl:SetPoint("TOPLEFT", 2, -2); c.hl:SetPoint("BOTTOMRIGHT", -2, 2)
+    c.hl:SetColorTexture(1, 1, 1, 0.10)
+    local function paint(self)
+        local on, en = self:GetChecked() and true or false, self:IsEnabled()
+        local a = en and 1 or 0.4
+        if on then
+            self.panel:SetFill(S.GOLD, 0.92 * a); self.panel:SetRim(S.GOLD, a)
+        else
+            self.panel:SetFill(S.NAVY, 0.9 * a); self.panel:SetRim(S.ICE, 0.7 * a)
+        end
+        self.tick:SetShown(on)
+        self.tick:SetTextColor(0.1, 0.07, 0.02, a)
+    end
+    hooksecurefunc(c, "SetChecked", paint)
+    c:HookScript("OnEnable", paint)
+    c:HookScript("OnDisable", paint)
+    c:SetScript("OnClick", function(self)
+        paint(self)
+        if onClick then onClick(self, self:GetChecked() and true or false) end
+    end)
+    paint(c)
+    return c
 end
