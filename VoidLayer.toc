@@ -2,7 +2,7 @@
 ## Title: |cff00c7ffVoidLayer|r
 ## Notes: Layer hop and finder (WoW Forever), herb / ore / skinning nodes and treasures on your map: use only the parts you want.
 ## Author: Vede
-## Version: 0.7.1
+## Version: 0.7.2
 ## SavedVariables: VoidLayerDB, VoidPresenceDB, VoidNet12DB, VoidLayerGatherDB, VoidLayerSweepDB
 ## SavedVariablesPerCharacter: VoidLayerCharDB, VoidHubCharDB, VoidLayerGatherCharDB, VoidLayerSweepCharDB
 ## OptionalDeps: VoidGather, VoidSweep

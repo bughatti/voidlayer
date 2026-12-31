@@ -137,9 +137,17 @@ local function swNet()
 end
 local function layerNum(layer) return layer and (tostring(layer):match("^(%d+)") or "?") or "?" end
 local function killKey(key, layer) return key .. "@" .. layerNum(layer) end
+-- a rare we know on this map: shipped, seen by you, or shared by 2+ players (12-30: was shipped only, so kill / respawn
+-- reports for rares players found themselves were thrown away). Still a known key: junk keys never fill the stores.
 local function seedRare(mapID, key)
     local s = VS.Seed and VS.Seed[mapID] and VS.Seed[mapID][key]
-    return s and s.kind == "rare" and s or nil
+    if s and s.kind == "rare" then return s end
+    local L = VS.Learned
+    local own = L and L.GetForMap and L:GetForMap(mapID)
+    if own and own[key] and own[key].kind == "rare" then return own[key] end
+    local sh = L and L.GetSharedForMap and L:GetSharedForMap(mapID)
+    if sh and sh[key] and sh[key].kind == "rare" and (sh[key].c or 0) >= 2 then return sh[key] end
+    return nil
 end
 S.KillKey, S.Bucket = killKey, bucket
 

@@ -1,5 +1,12 @@
 # VoidLayer Changelog
 
+## 0.7.2 — 2026-12-31
+
+- **Player data wins:** where Void players saw something themselves (you, or 2+ players agreeing), that now beats the open game data we ship to fill the gaps.
+- **Rares and treasures:** the spots players saw (a third of WoW Forever's rares now) ship instead of the open data's, with respawn times where 2+ players agree.
+- On the map, a rare spot 2+ players confirmed replaces the open data's pin; kill and respawn times are shared for every rare players know, not only the shipped ones.
+- Fresh gathering spots and treasure chests from the newest data.
+
 ## 0.7.1 — 2026-12-30
 
 - **Help layer hopping only while you're AFK:** a new switch right under Help Void layer hopping, for players who only want to help while away (WoW Forever). Also in VoidLayer's gear menu.

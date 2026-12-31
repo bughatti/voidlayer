@@ -229,11 +229,18 @@ function L:GetKnownForMap(mapID)
             end
         end
     end
-    -- other players' spots, only where we have nothing of our own
+    -- other players' spots where we have nothing of our own; and a spot 2+ players confirmed replaces an outside pin
+    -- (seed ext = VoidDB's open data, not measured by anyone; 12-30, the user: our measured data replaces outside data)
     local shared = SharedDB()[mapID]
     if shared then
         for k, sv in pairs(shared) do
-            if not merged[k] then
+            local base = merged[k]
+            if base and base.seed and base.ext and (sv.c or 0) >= 2 and sv.x and sv.y then
+                base.x, base.y = sv.x, sv.y   -- keep the seed's completion refs, like your own sighting does
+                base.seed, base.ext = nil, nil
+                base.shared = true
+                base.name = sv.name or base.name
+            elseif not base then
                 local c = {}
                 for kk, vv in pairs(sv) do c[kk] = vv end
                 c.shared = true
