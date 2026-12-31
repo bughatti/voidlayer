@@ -8,19 +8,8 @@ if layerNS.gatherOff == true then return end   -- VoidLayer Parts.lua: the Gathe
 local ADDON, VG = "VoidLayer", (rawget(layerNS, "Gather") or layerNS)   -- (its own table in the game; a test's plain table works too)
 VG.MapButton = {}
 
--- Void hub icon (VoidHubBundle.lua): left-click opens the settings window,
--- right-click turns the earnings box on or off.
-VoidHubLaunchers = VoidHubLaunchers or {}
-VoidHubLaunchers.VoidGather = {
-    icon = "Interface\\Icons\\Trade_Mining",
-    onClick = function(button)
-        if button == "RightButton" then
-            VG.Earn:SetShown(not VG:Config().showEarn)
-        else
-            VG.Settings:Toggle()
-        end
-    end,
-}
+-- (VoidLayer 0.7.1, 12-30: no Void hub icon of its own any more: it was a second icon beside VoidLayer's. Gathering opens
+-- from VoidLayer's row in the Void minimap panel; the earnings box is a switch there, HUD.lua.)
 
 function VG.MapButton:Init()
     if self.btn then return end

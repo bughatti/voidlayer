@@ -494,6 +494,9 @@ local function build()
         { label = "Help others change layer",
           body = "When a Void player on your layer asks, you send them a quick group invite; the group ends on its own after 3 minutes. Only while you're solo, out of combat and outside dungeons, at most once every 2 minutes. Every hop works because someone helps.",
           get = function() local c = core(); return c and c:HostingOn() end, set = function(on) local c = core(); if c then c:SetHosting(on) end end },
+        { label = "Help only while I'm away (AFK)",
+          body = "Help others change layer only while you're away (AFK). Off: whenever you're solo and out of combat. Hosting from a Group Finder listing follows it too.",
+          get = function() local c = core(); return c and c.HostAfkOnly and c:HostAfkOnly() end, set = function(on) local c = core(); if c and c.SetHostAfkOnly then c:SetHostAfkOnly(on) end end },
         { label = "Host from my Group Finder listing",
           body = "Post a Group Finder listing (Custom, a note with the word \"layer\", e.g. Layer swap - whisper inv). While it's up, anyone who whispers you inv, layer or swap, or clicks Group Invite on it, gets an invite onto your layer: no addon needed on their side. Same limits as helping. Friends' and guildmates' invites are never touched.",
           get = function() local c = core(); return c and c.FinderOn and c:FinderOn() end, set = function(on) local c = core(); if c and c.SetFinder then c:SetFinder(on) end end },
@@ -1197,7 +1200,7 @@ VoidHubLaunchers.VoidLayer = { icon = "Interface\\Icons\\Spell_Arcane_Blink", on
 
 VoidHubToggles = VoidHubToggles or {}
 table.insert(VoidHubToggles, {
-    id = "VoidLayer.rares", group = "Layers", label = "Rare alerts",
+    id = "VoidLayer.rares", group = "Layers", label = "Rare alerts", order = 2,   -- (after Help Void layer hopping and its AFK box)
     tip = "A rare up on another layer of your zone asks \"Hop there?\".",
     get = function() local c = core(); return c and c:PopupsOn() or false end,
     set = function(on) local c = core(); if c then c:SetPopups(on) end end,

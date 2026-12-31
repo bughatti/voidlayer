@@ -270,7 +270,7 @@ local function panelLines()
         out[#out + 1] = { label = "Gathering", addon = "VoidGather", onClick = function() if G.Settings then G.Settings:Toggle() end end }
     end
     if M.partRunning.sweep and S then
-        out[#out + 1] = { label = "Map radar", addon = "VoidSweep", onClick = function() if not (WorldMapFrame and WorldMapFrame:IsShown()) then ToggleWorldMap() end end }
+        out[#out + 1] = { label = "Treasures & camps (world map)", addon = "VoidSweep", onClick = function() if not (WorldMapFrame and WorldMapFrame:IsShown()) then ToggleWorldMap() end end }
     end
     return out
 end
@@ -286,6 +286,14 @@ do
             VoidHubLaunchers.VoidLayer = l
         end
         l.parts = panelLines
+        -- the row's name: the parts that run here ("Layers" alone was wrong on retail, where only Gathering and Treasures run)
+        local names = {}
+        if M.partRunning.layer then names[#names + 1] = "Layers" end
+        if M.partRunning.gather then names[#names + 1] = "gathering" end
+        if M.partRunning.sweep then names[#names + 1] = "treasures" end
+        local label = #names == 0 and "VoidLayer (parts off)" or #names == 1 and names[1]
+            or table.concat(names, ", ", 1, #names - 1) .. " & " .. names[#names]
+        l.label = label:sub(1, 1):upper() .. label:sub(2)
     end)
 end
 

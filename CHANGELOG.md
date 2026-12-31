@@ -1,5 +1,12 @@
 # VoidLayer Changelog
 
+## 0.7.1 — 2026-12-30
+
+- **Help layer hopping only while you're AFK:** a new switch right under Help Void layer hopping, for players who only want to help while away (WoW Forever). Also in VoidLayer's gear menu.
+- Gathering no longer has an icon of its own beside VoidLayer's: it opens from VoidLayer's row in the Void minimap panel, and its earnings box is a switch there.
+- The Void minimap row is named after the parts that run ("Layers, gathering & treasures"; "Gathering & treasures" on WoW Midnight).
+- Where to turn layer helping off now points to the Void minimap button when the Layers part is off.
+
 ## 0.7.0 — 2026-12-30
 
 - **One addon now: VoidLayer brings together layer hopping, gathering (was VoidGather) and treasures & camps (was VoidSweep).** Your node spots, earnings, goals, treasure finds and settings move over by themselves the first time VoidLayer loads. Updating VoidGather or VoidSweep in the CurseForge app installs VoidLayer for you.

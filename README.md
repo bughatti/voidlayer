@@ -72,7 +72,8 @@ WoW Forever splits busy zones into layers: copies of the same zone with differen
 ### Helping others change layer
 - When a Void player on your layer asks, you send them a quick group invite. The group ends on its own after 3 minutes, and you get a line in chat each time
 - **Only while you're solo, out of combat and outside dungeons,** at most once every 2 minutes and 8 times an hour
-- **Help others change layer** behind the gear in the window turns it off. It's **one switch for every Void addon you have**: the Void hub's **Help Void layer hopping** does the same, and so do the boxes in VoidQuest's and VoidBounty's settings
+- **Help others change layer** behind the gear in the window turns it off. It's **one switch for every Void addon you have**: **Help Void layer hopping** under VoidLayer in the Void minimap button does the same, and so do the boxes in VoidMap's and VoidHonor's settings
+- **Only want to help while you're away?** Tick **Help only while I'm away (AFK)** right under it: you send hop invites only while you're flagged AFK
 - **`/vl stats`** shows how your hops went and how many players you brought over
 
 ### Host from your Group Finder listing (optional)

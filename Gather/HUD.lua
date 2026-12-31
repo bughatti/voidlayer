@@ -662,18 +662,26 @@ BINDING_HEADER_VOIDGATHER = "VoidLayer"
 BINDING_NAME_VOIDGATHER_HUD = "Gathering HUD on/off"
 function VoidGather_ToggleHUD() H:Toggle() end
 
--- A switch in the Void hub's quick box (left-click the hub; VoidHubBundle.lua)
+-- A switch in the Void hub's quick box (left-click the hub; VoidHubBundle.lua). Ids start "VoidLayer." so they sit under
+-- VoidLayer with its parts (12-30: as "VoidGather." they made a second Gathering entry in the Professions group)
 VoidHubToggles = VoidHubToggles or {}
 table.insert(VoidHubToggles, {
-    id = "VoidGather.hud", group = "Gathering", label = "Gathering HUD", order = 1,
+    id = "VoidLayer.gatherHud", group = "Gathering", label = "Gathering HUD", order = 11,
     tip = "The big see-through minimap with the game's herb and ore dots. Hold Shift over it to see what a dot is.",
     get = function() return VG:Config().hud end,
     set = function(on) H:SetShown(on and true or false) end,
 })
 -- the world map gets crowded when you're doing something else (the user, 2026-11-07)
 table.insert(VoidHubToggles, {
-    id = "VoidGather.world", group = "Gathering", label = "World map spots", order = 2,
+    id = "VoidLayer.gatherWorld", group = "Gathering", label = "World map gathering spots", order = 12,
     tip = "Gathering's herb, ore, skinning and lumber spots on the world map. The minimap keeps its own.",
     get = function() return VG:Config().showWorld end,
     set = function(on) VG:Config().showWorld = on and true or false; VG:Refresh() end,
+})
+-- (was the right-click on Gathering's own hub icon, gone in 0.7.1)
+table.insert(VoidHubToggles, {
+    id = "VoidLayer.gatherEarn", group = "Gathering", label = "Gathering earnings box", order = 13,
+    tip = "The movable box with what your gathering earns per hour and your goals.",
+    get = function() return VG:Config().showEarn end,
+    set = function(on) if VG.Earn then VG.Earn:SetShown(on and true or false) end end,
 })
