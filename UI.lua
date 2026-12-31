@@ -7,6 +7,7 @@
 -- (Hop there), Hop to any layer, Refresh, what a hop is doing, and the options.
 ----------------------------------------------------------------------
 local ADDON, ns = ...
+if ns.layerOff then return end   -- VoidLayer Parts.lua: the Layers part is off, or this is retail (WoW Forever only)
 
 -- Borders are one screen pixel (tools/cmd/pixelfix, 2026-11-09). WoW snaps each border
 -- piece to the pixel grid, and a thin line on a fractional position can snap to 0 px: a side

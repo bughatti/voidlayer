@@ -27,11 +27,13 @@ local function fit(t, side)
     local px = 1.01
     if PixelUtil and PixelUtil.GetPixelToUIUnitFactor and t.GetEffectiveScale then
         local es = t:GetEffectiveScale()
-        if es and es > 0 then px = PixelUtil.GetPixelToUIUnitFactor() / es * 1.01 end   -- one screen pixel, x1.01
+        if es and es > 0 then   -- one screen pixel x1.01, never under one UI unit (12-28: the laptop's pixel size is off)
+            px = math.max(PixelUtil.GetPixelToUIUnitFactor() / es * 1.01, (UIParent and UIParent:GetEffectiveScale() or es) / es)
+        end
     end
     if side == "w" then t:SetWidth(px) else t:SetHeight(px) end
 end
-function S.RefitLines() for t, side in pairs(lines) do fit(t, side) end end
+function S.RefitLines() for t, side in pairs(lines) do fit(t, side) end; if S.RefitEdges then S.RefitEdges() end end
 function S.Hairline(t, side)
     side = side == "w" and "w" or "h"
     lines[t] = side
@@ -57,7 +59,50 @@ end
 -- corner, then its texture coords (the pieces are drawn for the top-left corner)
 local CORNERS ={ { "TOPLEFT", 0, 1, 0, 1 }, { "TOPRIGHT", 1, 0, 0, 1 }, { "BOTTOMLEFT", 0, 1, 1, 0 }, { "BOTTOMRIGHT", 1, 0, 1, 0 } }
 
--- a rounded panel on frame f: fill, a 1 px rim and (glow = true) the glow fading inward from it; r = the corner radius
+-- A rim edge between two corners is a strip of the corner picture itself (its straight end, 8 of 64 texels deep), r deep,
+-- so it's the corners' own line drawn the corners' way: a picture scaled with the box. It can't vanish. The old edges were
+-- 1 px textures sized from the game's "one screen pixel", which isn't one real pixel on every screen (measured 12-28 on
+-- the laptop at Windows 150%: button tops and bottoms came out 0 or 2 px while the corners were always fine; the user:
+-- "stop band-aiding this ... figure out what the actual fix is").
+-- The line is the picture's 1/8 of the strip: as thick as the corners' (r / 8), but never under one UI unit nor under the
+-- game's own pixel size (a small box, r 5, made a 0.6 px line: the laptop's tick boxes lost a side, 12-28). Refit when a
+-- window changes scale (RefitEdges, called with the 1 px lines').
+local EDGE_A, EDGE_B = 61.5 / 64, 63.5 / 64
+local edges, edgeFresh = setmetatable({}, { __mode = "k" }), {}
+local function fitEdge(l)
+    local e = edges[l]
+    if not e then return end
+    local t = e.r / 8
+    local es = l.GetEffectiveScale and l:GetEffectiveScale()
+    if es and es > 0 then
+        local ui = UIParent and UIParent:GetEffectiveScale() or es
+        t = math.max(t, ui / es)
+        if PixelUtil and PixelUtil.GetPixelToUIUnitFactor then t = math.max(t, PixelUtil.GetPixelToUIUnitFactor() / es * 1.01) end
+    end
+    if e.h then l:SetHeight(t * 8) else l:SetWidth(t * 8) end
+end
+local function RefitEdges() for l in pairs(edges) do fitEdge(l) end end
+local function rimEdge(l, e, r)
+    l:SetTexture(MEDIA .. "rcornerline.tga")
+    l:SetPoint(e[1], e[2], e[3]); l:SetPoint(e[4], e[5], e[6])
+    local side = e[7]
+    if side == "top" or side == 1 then l:SetTexCoord(EDGE_A, EDGE_B, 0, 1)
+    elseif side == "bottom" or side == 2 then l:SetTexCoord(EDGE_A, EDGE_B, 1, 0)
+    elseif side == "left" or side == 3 then l:SetTexCoord(0, 1, EDGE_A, EDGE_B)
+    else l:SetTexCoord(1, 0, EDGE_A, EDGE_B) end
+    edges[l] = { r = r, h = side == "top" or side == "bottom" or side == 1 or side == 2 }
+    fitEdge(l)
+    edgeFresh[#edgeFresh + 1] = l   -- again next frame: after the caller has parented / scaled it
+    if #edgeFresh == 1 and C_Timer and C_Timer.After then
+        C_Timer.After(0, function()
+            for i = 1, #edgeFresh do fitEdge(edgeFresh[i]) end
+            for i = #edgeFresh, 1, -1 do edgeFresh[i] = nil end
+        end)
+    end
+end
+
+S.RefitEdges = RefitEdges
+-- a rounded panel on frame f: fill, a rim (the corner picture's line) and (glow = true) the glow fading inward from it; r = the corner radius
 -- (and the glow's width). Returns an object: SetFill(c, a), SetRim(c, a), SetGlow(c, a).
 function S.Panel(f, r, glow)
     r = r or 10
@@ -92,8 +137,7 @@ function S.Panel(f, r, glow)
     for _, e in ipairs({ { "TOPLEFT", r, 0, "TOPRIGHT", -r, 0, "top" }, { "BOTTOMLEFT", r, 0, "BOTTOMRIGHT", -r, 0, "bottom" },
         { "TOPLEFT", 0, -r, "BOTTOMLEFT", 0, r, "left" }, { "TOPRIGHT", 0, -r, "BOTTOMRIGHT", 0, r, "right" } }) do
         local l = tex("BORDER", 2)
-        l:SetPoint(e[1], e[2], e[3]); l:SetPoint(e[4], e[5], e[6])
-        S.Hairline(l, (e[7] == "top" or e[7] == "bottom") and "h" or "w")
+        rimEdge(l, e, r)
         P.rimR[#P.rimR + 1] = l
         if glow then
             local g = tex("BORDER", 1)
@@ -111,7 +155,7 @@ function S.Panel(f, r, glow)
     end
     function P:SetRim(c, a)
         for _, t in ipairs(self.rimC) do t:SetVertexColor(c[1], c[2], c[3], a) end
-        for _, t in ipairs(self.rimR) do t:SetColorTexture(c[1], c[2], c[3], a) end
+        for _, t in ipairs(self.rimR) do t:SetVertexColor(c[1], c[2], c[3], a) end
     end
     function P:SetGlow(c, a)
         for _, t in ipairs(self.glowC) do t:SetVertexColor(c[1], c[2], c[3], a) end

@@ -1,5 +1,14 @@
 # VoidLayer Changelog
 
+## 0.7.0 — 2026-12-30
+
+- **One addon now: VoidLayer brings together layer hopping, gathering (was VoidGather) and treasures & camps (was VoidSweep).** Your node spots, earnings, goals, treasure finds and settings move over by themselves the first time VoidLayer loads. Updating VoidGather or VoidSweep in the CurseForge app installs VoidLayer for you.
+- **Parts:** Layers (WoW Forever), Gathering, Treasures & camps, each with a checkbox (Void minimap button: VoidLayer, Parts..., or the map button's menu). A part you turn off runs nothing at all. If you used the old addons, the same parts stay on; a fresh install starts with every part off and says where to turn them on.
+- **VoidLayer now runs on WoW Midnight too** (Gathering and Treasures; Layers stays WoW Forever only).
+- **One map button:** the treasures menu has a Gathering section (world-map dots, each kind, its settings) and Parts...
+- VoidLayer is GPL-3.0 now (the treasure data it ships is GPL-3.0; credits in NOTICE.txt).
+- Fixed: the "No player named ... is currently playing" line at login on WoW Forever is hidden again.
+
 ## 0.6.24 — 2026-12-28
 
 - **Resize any Void box: hold Ctrl + Alt and roll the mouse wheel over it.** It grows or shrinks around its middle, keeps its size and its spot after a reload, and comes back to the same place when you shrink it again next to the edge of the screen. The plain mouse wheel stays the camera's.

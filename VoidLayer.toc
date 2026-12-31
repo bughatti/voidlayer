@@ -1,22 +1,74 @@
-## Interface: 16001
+## Interface: 120105, 16001
 ## Title: |cff00c7ffVoidLayer|r
-## Notes: WoW Forever layers: see your layer, hop to another with one click, and rares up on other layers
+## Notes: Layer hop and finder (WoW Forever), herb / ore / skinning nodes and treasures on your map: use only the parts you want.
 ## Author: Vede
-## Version: 0.6.24
-## SavedVariables: VoidLayerDB, VoidPresenceDB, VoidNet12DB
-## SavedVariablesPerCharacter: VoidLayerCharDB, VoidHubCharDB
+## Version: 0.7.0
+## SavedVariables: VoidLayerDB, VoidPresenceDB, VoidNet12DB, VoidLayerGatherDB, VoidLayerSweepDB
+## SavedVariablesPerCharacter: VoidLayerCharDB, VoidHubCharDB, VoidLayerGatherCharDB, VoidLayerSweepCharDB
+## OptionalDeps: VoidGather, VoidSweep
+## LoadSavedVariablesFirst: 1
 ## IconTexture: Interface\Icons\Spell_Arcane_Blink
 
+VoidTipLines.lua
+CharSettings.lua
+Parts.lua
 VoidMove.lua
 WhisperNet.lua
 VoidNet.lua
 VoidSig.lua
 VoidNet12.lua
+VoidSwarm.lua
+VoidSwarmLink.lua
 Layer.lua
 PresenceBox.lua
 VoidLayerCore.lua
 LayerHelp.lua
+Route.lua
+MinimapHover.lua
 VoidStyle.lua
 UI.lua
+Gather\Core.lua
+Gather\GatherData.lua
+Gather\Seed.lua
+Gather\Skill.lua
+Gather\Picked.lua
+Gather\Gather.lua
+Gather\Earnings.lua
+Gather\CraftData.lua
+Gather\Craft.lua
+Gather\Goals.lua
+Gather\Sync.lua
+Gather\Waypoint.lua
+Gather\Pins.lua
+Gather\Pins.xml
+Gather\Minimap.lua
+Gather\HoverNodes.lua
+Gather\HUD.lua
+Gather\Tracking.lua
+Gather\Settings.lua
+Gather\MapButton.lua
+Sweep\Core.lua
+Sweep\Data.lua
+Sweep\Spawns.lua
+Sweep\Seed.lua
+Sweep\Scanner.lua
+Sweep\Poi.lua
+Sweep\VoidSync.lua
+Sweep\LayerLink.lua
+Sweep\CampData.lua
+Sweep\CampNames.lua
+Sweep\Camp.lua
+Sweep\SleepingBag.lua
+Sweep\CampNet.lua
+Sweep\WanderData.lua
+Sweep\Wanderers.lua
+Sweep\Sightings.lua
+Sweep\ChestData.lua
+Sweep\Chests.lua
+Sweep\Waypoint.lua
+Sweep\Pins.lua
+Sweep\Pins.xml
+Sweep\Minimap.lua
+Sweep\MapButton.lua
 VoidHubBundle.lua
 Libs\VoidHub\VoidHub.xml
