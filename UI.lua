@@ -57,6 +57,7 @@ end
 local A = { 0.56, 0.84, 1 }
 local GOLD = { 0.94, 0.69, 0.25 }
 local NAVY = { 0.035, 0.05, 0.09 }
+local K = ns.Kit   -- the Void kit (VoidKit.lua): boxes and tags get their look from it (2027-01-01)
 -- small on purpose (the user, 2026-11-21: "that box cant grow that way, it will get way to big"): at most 4 layers
 -- (only ones someone can bring you to) and 3 rares you can walk to
 local W, ROW_H, LAYER_ROWS, RARE_ROWS = 320, 20, 4, 3
@@ -107,8 +108,6 @@ end
 local function row(parent)
     local r = CreateFrame("Frame", nil, parent)
     r:SetSize(W - 20, ROW_H)
-    r.bg = r:CreateTexture(nil, "BACKGROUND")
-    r.bg:SetAllPoints()
     r.a = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     r.a:SetPoint("LEFT", 4, 0)
     r.a:SetJustifyH("LEFT")
@@ -296,7 +295,7 @@ refreshEv:SetScript("OnEvent", function(_, ev)
 end)
 
 local function build()
-    local f = CreateFrame("Frame", "VoidLayerFrame", UIParent, "BackdropTemplate")
+    local f = CreateFrame("Frame", "VoidLayerFrame", UIParent)
     f:SetSize(W, 200)
     f:SetFrameStrata("MEDIUM")
     f:SetClampedToScreen(true)
@@ -391,7 +390,7 @@ local function build()
         r.a:SetWidth(80)
         r.b:SetPoint("LEFT", r.a, "RIGHT", 4, 0)
         r.b:SetWidth(150)
-        r.bg:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.04 or 0)
+        if i % 2 == 0 then K.Box(r, K.ROW, K.ROW, 4) end   -- every other row a shade lighter (the kit's row)
         r.hop:SetScript("OnClick", function(self) local c = core(); if c and self.pair then c:Start(self.pair) end end)
         tip(r.hop, "Hop to this layer", "A Void player there sends you a quick group invite; you're moved to their layer and leave the group again.")
         f.layerRows[i] = r
@@ -407,7 +406,7 @@ local function build()
         r.a:SetWidth(130)
         r.b:SetPoint("LEFT", r.a, "RIGHT", 4, 0)
         r.b:SetWidth(110)
-        r.bg:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.04 or 0)
+        if i % 2 == 0 then K.Box(r, K.ROW, K.ROW, 4) end   -- every other row a shade lighter (the kit's row)
         r.hop:SetText("Hop")
         r.hop:SetScript("OnClick", function(self)
             local c = core()
@@ -1046,12 +1045,10 @@ ns.Toggle = toggle
 ----------------------------------------------------------------------
 local label
 local function buildLabel()
-    local b = CreateFrame("Button", "VoidLayerMinimapLabel", UIParent, "BackdropTemplate")
+    local b = CreateFrame("Button", "VoidLayerMinimapLabel", UIParent)
     b:SetSize(90, 16)
     b:SetFrameStrata("MEDIUM")
-    b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = VoidPX() })
-    b:SetBackdropColor(0.04, 0.04, 0.07, 0.8)
-    b:SetBackdropBorderColor(A[1], A[2], A[3], 0.5)
+    K.Popup(b, 6)   -- the Void look: the kit's floating tag (2027-01-01)
     b:SetPoint("TOP", MinimapCluster or Minimap, "BOTTOM", 0, MinimapCluster and 6 or -18)   -- the cluster: a gathering HUD can carry Minimap off (live 11-09)
     b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     b.text:SetPoint("CENTER")

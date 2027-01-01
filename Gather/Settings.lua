@@ -70,11 +70,7 @@ local function text(parent, size, flags)
     return fs
 end
 
-local function backdrop(f, r, g, b, a, borderAlpha)
-    f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = VoidPX() })
-    f:SetBackdropColor(r, g, b, a)
-    f:SetBackdropBorderColor(A[1], A[2], A[3], borderAlpha or 0.5)
-end
+local K = layerNS.Kit   -- the Void kit (VoidKit.lua): window, pills, tick boxes (2027-01-01)
 
 local function tooltip(owner, title, line)
     owner:HookScript("OnEnter", function(self)
@@ -87,46 +83,28 @@ local function tooltip(owner, title, line)
     owner:HookScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
--- A small Void-style button.
+-- A small Void-style button: the kit's pill; selected = lit (the kit's picked navy, bright rim).
 local function button(parent, label, width, onClick)
-    local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    b:SetSize(width, 20)
-    backdrop(b, 0.10, 0.12, 0.15, 1, 0.6)
-    b.text = text(b, 10)
-    b.text:SetPoint("CENTER")
-    b.text:SetText(label)
-    b:SetScript("OnEnter", function(self)
-        self:SetBackdropColor(0.18, 0.22, 0.28, 1)
-        self:SetBackdropBorderColor(A[1], A[2], A[3], 1)
-    end)
+    local b = K.Button(parent, label, width, onClick)
+    b:SetHeight(20)
     b:SetScript("OnLeave", function(self)
-        if not self.selected then
-            self:SetBackdropColor(0.10, 0.12, 0.15, 1)
-            self:SetBackdropBorderColor(A[1], A[2], A[3], 0.6)
-        end
+        K.Recolor(self, nil, { K.A[1], K.A[2], K.A[3], self.selected and 1 or 0.55 })
     end)
-    b:SetScript("OnClick", onClick)
     function b:SetSelected(on)
         self.selected = on
-        self:SetBackdropColor(on and A[1] * 0.3 or 0.10, on and A[2] * 0.3 or 0.12, on and A[3] * 0.3 or 0.15, 1)
-        self:SetBackdropBorderColor(A[1], A[2], A[3], on and 1 or 0.6)
+        K.Recolor(self, on and K.SEL or K.ROW, { K.A[1], K.A[2], K.A[3], on and 1 or 0.55 })
         self.text:SetTextColor(on and 1 or 0.8, on and 1 or 0.8, on and 1 or 0.85)
     end
     return b
 end
 
--- A checkbox row: cyan square when on.
+-- A checkbox row: the kit's tick box (gold when on); the whole row takes the click.
 local function checkbox(parent, label, get, toggle, tip)
     local b = CreateFrame("Button", nil, parent)
     b:SetHeight(18)
-    local box = CreateFrame("Frame", nil, b, "BackdropTemplate")
-    box:SetSize(12, 12)
+    local box = K.Check(b)
     box:SetPoint("LEFT")
-    backdrop(box, 0.10, 0.12, 0.15, 1, 0.7)
-    local fill = box:CreateTexture(nil, "OVERLAY")
-    fill:SetPoint("TOPLEFT", 2, -2)
-    fill:SetPoint("BOTTOMRIGHT", -2, 2)
-    fill:SetColorTexture(A[1], A[2], A[3], 1)
+    box:EnableMouse(false)   -- the row is the button
     b.label = text(b, 11)
     b.label:SetPoint("LEFT", box, "RIGHT", 8, 0)
     b.label:SetPoint("RIGHT")
@@ -135,7 +113,7 @@ local function checkbox(parent, label, get, toggle, tip)
     b:SetScript("OnLeave", function(self) self.label:SetTextColor(0.92, 0.92, 0.95) end)
     b:SetScript("OnClick", function() toggle(); S:Refresh() end)
     if tip then tooltip(b, label, tip) end
-    function b:Update() fill:SetShown(get() and true or false) end
+    function b:Update() box:SetChecked(get()) end
     return b
 end
 
@@ -215,14 +193,14 @@ end
 
 local function build()
     local cfg = VG:Config()
-    local f = CreateFrame("Frame", "VoidGatherSettings", UIParent, "BackdropTemplate")
+    local f = CreateFrame("Frame", "VoidGatherSettings", UIParent)
     f:SetWidth(W)
     f:SetFrameStrata("DIALOG")   -- above the world map, which it opens from
     f:SetToplevel(true)
     f:SetClampedToScreen(true)
     f:EnableMouse(true)
     f:SetMovable(true)
-    backdrop(f, 0.08, 0.08, 0.10, 0.97, 0.4)
+    K.Window(f, { title = K.ICE .. "VoidLayer - Gathering|r", icon = "Interface\\Icons\\Trade_Mining" })   -- the Void window: bar, title, close
     -- Ctrl + Alt + mouse wheel resizes it (12-27): before its saved spot, so that lands where it was
     if VG.MoveSize then
         VG.MoveSize(f, { db = function() return cfg end, key = "settingsWin", onSized = function(self)
@@ -235,11 +213,11 @@ local function build()
     f:Hide()
     tinsert(UISpecialFrames, "VoidGatherSettings")   -- Esc closes it
 
-    -- Title bar
+    -- the title bar drags the window (clear of the kit's close cross)
     local tb = CreateFrame("Frame", nil, f)
     tb:SetPoint("TOPLEFT")
-    tb:SetPoint("TOPRIGHT")
-    tb:SetHeight(28)
+    tb:SetPoint("TOPRIGHT", -34, 0)
+    tb:SetHeight(f.top)
     tb:EnableMouse(true)
     tb:RegisterForDrag("LeftButton")
     tb:SetScript("OnDragStart", function() f:StartMoving() end)
@@ -248,31 +226,6 @@ local function build()
         local pt, _, rel, x, y = f:GetPoint()
         cfg.settingsPos = { pt, rel, x, y }
     end)
-    local bg = tb:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(0.06, 0.06, 0.08, 1)
-    local line = tb:CreateTexture(nil, "BORDER")
-    line:SetPoint("BOTTOMLEFT")
-    line:SetPoint("BOTTOMRIGHT")
-    line:SetHeight(1)
-    line:SetColorTexture(A[1], A[2], A[3], 0.6)
-    local icon = tb:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(16, 16)
-    icon:SetPoint("LEFT", 10, 0)
-    icon:SetTexture("Interface\\Icons\\Trade_Mining")
-    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    local title = text(tb, 13, "OUTLINE")
-    title:SetTextColor(A[1], A[2], A[3])
-    title:SetPoint("LEFT", icon, "RIGHT", 8, 0)
-    title:SetText("VoidLayer - Gathering")
-    local close = CreateFrame("Button", nil, tb)
-    close:SetSize(22, 22)
-    close:SetPoint("RIGHT", -6, 0)
-    local x = text(close, 14, "OUTLINE")
-    x:SetPoint("CENTER")
-    x:SetText("|cffff5555x|r")
-    close:SetScript("OnClick", function() f:Hide() end)
-    tooltip(close, "Close")
 
     local w = {}
     f.w = w
@@ -399,7 +352,7 @@ function S:Refresh()
     if not (panel and panel:IsShown()) then return end
     local f, w = panel, panel.w
     local cfg = VG:Config()
-    local y = -28 - 12
+    local y = -f.top - 12
     local function place(region, height, indent)
         region:ClearAllPoints()
         region:SetPoint("TOPLEFT", PAD + (indent or 0), y)

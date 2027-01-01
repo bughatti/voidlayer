@@ -346,13 +346,11 @@ end
 
 local function buildBar()
     local cfg = VG:Config()
-    local f = CreateFrame("Button", "VoidGatherEarnBar", UIParent, "BackdropTemplate")
+    local f = CreateFrame("Button", "VoidGatherEarnBar", UIParent)
     f:SetSize(150, 34)
     f:SetFrameStrata("MEDIUM")
     f:SetClampedToScreen(true)
-    f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = VoidPX() })
-    f:SetBackdropColor(0.05, 0.05, 0.08, 0.8)
-    f:SetBackdropBorderColor(0, 0.78, 1, 0.45)
+    if layerNS.Kit then layerNS.Kit.Popup(f, 8) end   -- the Void look: the kit's floating box (2027-01-01)
     -- Ctrl + Alt + mouse wheel resizes it (12-27): before its saved spot, so that lands where it was
     if VG.MoveSize then
         VG.MoveSize(f, { db = function() return cfg end, key = "earnBar", onSized = function(self)

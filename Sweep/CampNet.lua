@@ -55,6 +55,7 @@ N.TTL = TTL
 N.FIRE_ICON = "Interface\\Icons\\Spell_Fire_Fire"
 
 local A = { 0, 0.78, 1 }
+local FIRE_RIM = { 1, 0.55, 0.1, 0.8 }   -- the fire alert's rim: a fire's orange (an alert colour, not a Void token)
 local function forever() return RegionalUniqueNamesEnabled ~= nil and RegionalUniqueNamesEnabled() == true end
 local function readable(v)
     if canaccessvalue then return canaccessvalue(v) end
@@ -433,24 +434,15 @@ local popFire   -- the fire it shows (fire.alerted = { [object id] = true }: NEW
 local function db() VoidLayerSweepDB = VoidLayerSweepDB or {}; return VoidLayerSweepDB end
 
 local function button(parent, label, onClick, tip)
-    local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    b:SetSize(40, 16)
-    b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = VoidPX() })
-    b:SetBackdropColor(0.10, 0.12, 0.15, 1)
-    b:SetBackdropBorderColor(A[1], A[2], A[3], 0.6)
-    b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    b.text:SetPoint("CENTER")
-    b.text:SetText(label)
-    b:SetScript("OnClick", onClick)
-    b:SetScript("OnEnter", function(self)
-        self:SetBackdropBorderColor(A[1], A[2], A[3], 1)
+    local b = layerNS.Kit.Button(parent, label, 40, onClick)   -- the kit's pill (2027-01-01)
+    b:SetHeight(16)
+    b:HookScript("OnEnter", function(self)   -- after the kit's hover (the rim lights)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine(tip[1])
         if tip[2] then GameTooltip:AddLine(tip[2], 0.8, 0.8, 0.8, true) end
         GameTooltip:Show()
     end)
-    b:SetScript("OnLeave", function(self)
-        self:SetBackdropBorderColor(A[1], A[2], A[3], 0.6)
+    b:HookScript("OnLeave", function()
         GameTooltip:Hide()
     end)
     return b
@@ -472,13 +464,13 @@ function N:Hop(f)
 end
 
 local function buildPop()
-    local f = CreateFrame("Frame", "VoidSweepFireAlert", UIParent, "BackdropTemplate")
+    local f = CreateFrame("Frame", "VoidSweepFireAlert", UIParent)
     f:SetSize(240, 60)
     f:SetFrameStrata("MEDIUM")
     f:SetClampedToScreen(true)
-    f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = VoidPX() })
-    f:SetBackdropColor(0.04, 0.04, 0.07, 0.9)
-    f:SetBackdropBorderColor(1, 0.55, 0.1, 0.8)
+    -- the Void look: the kit's floating box (2027-01-01), its rim the fire's orange (an alert)
+    layerNS.Kit.Popup(f, 8)
+    layerNS.Kit.Recolor(f, nil, FIRE_RIM)
     -- Ctrl + Alt + mouse wheel resizes it (12-27): before its saved spot, so that lands where it was
     if VS.MoveSize then
         VS.MoveSize(f, { db = function() return db() end, key = "fireAlert", onSized = function(self)

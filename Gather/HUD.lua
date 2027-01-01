@@ -294,7 +294,7 @@ end
 ----------------------------------------------------------------------
 local function build()
     local cfg = VG:Config()
-    hud = CreateFrame("Frame", "VoidGatherHUD", UIParent, "BackdropTemplate")
+    hud = CreateFrame("Frame", "VoidGatherHUD", UIParent)
     hud:SetFrameStrata("BACKGROUND")
     hud:SetClampedToScreen(true)
     hud:SetMovable(true)
@@ -311,6 +311,12 @@ local function build()
     hud.edge = hud:CreateTexture(nil, "BACKGROUND", nil, -1)
     hud.edge:SetAllPoints()
     hud.edge:SetTexture(DISC)
+    -- while you place it: the kit's rim round the HUD's square, no fill (the Void look, 2027-01-01)
+    local K = layerNS.Kit
+    hud.placeRim = CreateFrame("Frame", nil, hud)
+    hud.placeRim:SetAllPoints()
+    hud.placeRim:Hide()
+    if K then K.Box(hud.placeRim, { K.NAVY[1], K.NAVY[2], K.NAVY[3], 0 }, { K.A[1], K.A[2], K.A[3], 0.8 }, 10) end
     hud.hint = hud:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     hud.hint:SetPoint("BOTTOM", hud, "TOP", 0, 22)
 
@@ -381,11 +387,10 @@ local function layout()
     hud.edge:SetVertexColor(A[1], A[2], A[3], moving and 0.12 or 0.03)
     hud:EnableMouse(moving)   -- click-through unless you're placing it
     if moving then
-        hud:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = VoidPX() })
-        hud:SetBackdropBorderColor(A[1], A[2], A[3], 0.8)
+        hud.placeRim:Show()
         hud.hint:Show()
     else
-        hud:SetBackdrop(nil)
+        hud.placeRim:Hide()
         hud.hint:Hide()
     end
     if active then

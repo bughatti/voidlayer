@@ -69,6 +69,7 @@ VS.Camp = C
 local CD = VS.CampData
 
 local A = { 0, 0.78, 1 }
+local K = layerNS.Kit   -- the Void kit (VoidKit.lua): the camp box, its pills and close cross (2027-01-01)
 local NEAR_YARDS = 45      -- objects this close to you belong to the camp you're at
 local KEEP = 300           -- forget an object not seen for this long
 local LINGER = 20          -- the box stays this long after you walk off
@@ -385,13 +386,11 @@ local function db()
 end
 
 local function build()
-    local f = CreateFrame("Frame", "VoidSweepCampBox", UIParent, "BackdropTemplate")
+    local f = CreateFrame("Frame", "VoidSweepCampBox", UIParent)
     f:SetSize(250, 60)
     f:SetFrameStrata("MEDIUM")
     f:SetClampedToScreen(true)
-    f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = VoidPX() })
-    f:SetBackdropColor(0.04, 0.04, 0.07, 0.9)
-    f:SetBackdropBorderColor(A[1], A[2], A[3], 0.6)
+    K.Popup(f, 8)   -- the Void look: the kit's floating box (2027-01-01)
     -- Ctrl + Alt + mouse wheel resizes it (12-27): before its saved spot, so that lands where it was
     if VS.MoveSize then
         VS.MoveSize(f, { db = function() return db() end, key = "campBox", onSized = function(self)
@@ -427,44 +426,32 @@ local function build()
     -- would make this box protected, and it hides itself on a timer, also in combat.
     -- Close (the user, 2026-11-09: "so it doesn't stay longer than it needs to"): hides it
     -- for this visit to this fire; the next camp (or a new camp item) brings it back.
-    local close = CreateFrame("Button", nil, f)
+    local close = K.Close(f, function() C:Close() end)   -- the kit's close cross, box-sized
     close:SetSize(16, 16)
+    close:ClearAllPoints()
     close:SetPoint("TOPRIGHT", -4, -5)
-    close.text = close:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    close.text:SetPoint("CENTER", 0, 1)
-    close.text:SetText("|cff8c8c9ex|r")
-    close:SetScript("OnClick", function() C:Close() end)
-    close:SetScript("OnEnter", function(self)
-        self.text:SetText("|cffff5555x|r")
+    close:HookScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine("Close")
         GameTooltip:AddLine("Back at the next campfire you walk up to.", 0.8, 0.8, 0.8, true)
         GameTooltip:Show()
     end)
-    close:SetScript("OnLeave", function(self)
-        self.text:SetText("|cff8c8c9ex|r")
+    close:HookScript("OnLeave", function()
         GameTooltip:Hide()
     end)
     f.close = close
-    local sit = CreateFrame("Button", nil, f, "BackdropTemplate")
-    sit:SetSize(44, 16)
+    local sit = K.Button(f, "", 44)   -- the kit's pill
+    sit:SetHeight(16)
     sit:SetPoint("TOPRIGHT", close, "TOPLEFT", -4, 0)
-    sit:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = VoidPX() })
-    sit:SetBackdropColor(0.10, 0.12, 0.15, 1)
-    sit:SetBackdropBorderColor(A[1], A[2], A[3], 0.6)
-    sit.text = sit:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    sit.text:SetPoint("CENTER")
     sit.text:SetText("Sit")
     sit:SetScript("OnClick", function() C:Sit() end)
-    sit:SetScript("OnEnter", function(self)
-        self:SetBackdropBorderColor(A[1], A[2], A[3], 1)
+    sit:HookScript("OnEnter", function(self)   -- after the kit's hover (the rim lights)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine("Sit down by the fire")
         GameTooltip:AddLine("Rest here for 1 minute to get the camp's buffs.", 0.8, 0.8, 0.8, true)
         GameTooltip:Show()
     end)
-    sit:SetScript("OnLeave", function(self)
-        self:SetBackdropBorderColor(A[1], A[2], A[3], 0.6)
+    sit:HookScript("OnLeave", function()
         GameTooltip:Hide()
     end)
     sit:Hide()
@@ -472,17 +459,11 @@ local function build()
     -- Bag (the user, 2026-11-13: "another button that says in /say whisper bag to me for invite"):
     -- shown while your sleeping bag is out and its invites are on (SleepingBag.lua). One click
     -- says it in /say; a click is the hardware event /say outdoors needs.
-    local bag = CreateFrame("Button", nil, f, "BackdropTemplate")
-    bag:SetSize(44, 16)
-    bag:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = VoidPX() })
-    bag:SetBackdropColor(0.10, 0.12, 0.15, 1)
-    bag:SetBackdropBorderColor(A[1], A[2], A[3], 0.6)
-    bag.text = bag:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    bag.text:SetPoint("CENTER")
+    local bag = K.Button(f, "", 44)   -- the kit's pill
+    bag:SetHeight(16)
     bag.text:SetText("Bag")
     bag:SetScript("OnClick", function() C:AnnounceBag() end)
-    bag:SetScript("OnEnter", function(self)
-        self:SetBackdropBorderColor(A[1], A[2], A[3], 1)
+    bag:HookScript("OnEnter", function(self)   -- after the kit's hover (the rim lights)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine("Offer your sleeping bag")
         GameTooltip:AddLine("Says in /say: whisper you \"bag\" for a party invite. Whoever does gets invited and told where your bag is.", 0.8, 0.8, 0.8, true)
@@ -491,8 +472,8 @@ local function build()
         end
         GameTooltip:Show()
     end)
-    bag:SetScript("OnLeave", function(self)
-        self:SetBackdropBorderColor(A[1], A[2], A[3], 0.6)
+    bag:HookScript("OnLeave", function(self)
+        if C.starLost then K.Recolor(self, nil, K.GOLD) end   -- gold while the star needs putting back
         GameTooltip:Hide()
     end)
     bag:Hide()
@@ -543,7 +524,7 @@ if (select(4, GetBuildInfo()) or 0) < 100000 then
         C:AnnounceBag(back)
     end)
     star:SetScript("OnEnter", function(self)
-        if box then box.bag:SetBackdropBorderColor(A[1], A[2], A[3], 1) end
+        if box then K.Recolor(box.bag, nil, { K.A[1], K.A[2], K.A[3], 1 }) end
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         if C.starLost then
             GameTooltip:AddLine("Put your star back")
@@ -556,7 +537,7 @@ if (select(4, GetBuildInfo()) or 0) < 100000 then
         GameTooltip:Show()
     end)
     star:SetScript("OnLeave", function()
-        if box then box.bag:SetBackdropBorderColor(A[1], A[2], A[3], 0.6) end
+        if box then K.Recolor(box.bag, nil, C.starLost and K.GOLD or { K.A[1], K.A[2], K.A[3], 0.55 }) end
         GameTooltip:Hide()
     end)
 end
@@ -642,10 +623,10 @@ function C:StarBack()
     if not b then return end
     if C.starLost then
         b.text:SetText("|cffffd200Star|r")
-        b:SetBackdropBorderColor(1, 0.82, 0, 1)
+        K.Recolor(b, nil, K.GOLD)
     else
         b.text:SetText("Bag")
-        b:SetBackdropBorderColor(A[1], A[2], A[3], 0.6)
+        K.Recolor(b, nil, { K.A[1], K.A[2], K.A[3], 0.55 })
     end
 end
 local starWatch = forever() and CreateFrame("Frame")

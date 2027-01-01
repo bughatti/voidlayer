@@ -1,5 +1,9 @@
 # VoidLayer Changelog
 
+## 0.8.0 — 2027-01-01
+
+- **One look everywhere:** the layer window and pill, the gathering settings, earnings bar and goals, the camp box and fire alert have the same rounded navy Void look now.
+
 ## 0.7.4 — 2027-01-01
 
 - **Fresh treasure and gathering spots** from what Void players found, Alliance players' finds included.

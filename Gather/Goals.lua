@@ -853,13 +853,8 @@ local function updateProf()
         return
     end
     if not profBtn then
-        local b = CreateFrame("Button", nil, form, "BackdropTemplate")
+        local b = layerNS.Kit.Button(form, "", 90)   -- the kit's pill (2027-01-01); b.text is its label
         b:SetHeight(20)
-        b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = VoidPX() })
-        b:SetBackdropColor(0.10, 0.12, 0.15, 0.95)
-        b:SetBackdropBorderColor(0, 0.78, 1, 0.6)
-        b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        b.text:SetPoint("CENTER")
         b:SetScript("OnClick", function(self)
             if self.recipe and MenuUtil and MenuUtil.CreateContextMenu then
                 MenuUtil.CreateContextMenu(self, function(_, root)
@@ -868,8 +863,8 @@ local function updateProf()
                 end)
             end
         end)
-        b:SetScript("OnEnter", profTooltip)
-        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        b:HookScript("OnEnter", profTooltip)   -- after the kit's own hover (the rim lights)
+        b:HookScript("OnLeave", function() GameTooltip:Hide() end)
         profBtn = b
     end
     profBtn:SetParent(form)
