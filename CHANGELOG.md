@@ -1,5 +1,10 @@
 # VoidLayer Changelog
 
+## 0.7.3 — 2026-12-31
+
+- Retail: the way to a rare or treasure on another continent starts at the right portal or boat, never the other faction's.
+- **Void hub laid out by the six groupings:** Questing and travel, Layers and gathering, Bags gold and professions, Combat, PvP, Groups and raids. Each opens on its main addon, and Shift + right-click on the hub button lists the main addons with what each one includes.
+
 ## 0.7.2 — 2026-12-31
 
 - **Player data wins:** where Void players saw something themselves (you, or 2+ players agreeing), that now beats the open game data we ship to fill the gaps.
