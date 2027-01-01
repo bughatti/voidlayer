@@ -1,5 +1,10 @@
 # VoidLayer Changelog
 
+## 0.7.4 — 2027-01-01
+
+- **Fresh treasure and gathering spots** from what Void players found, Alliance players' finds included.
+- Void hub: quest settings and Legacy say VoidMap now.
+
 ## 0.7.3 — 2026-12-31
 
 - Retail: the way to a rare or treasure on another continent starts at the right portal or boat, never the other faction's.
